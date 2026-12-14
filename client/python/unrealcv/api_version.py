@@ -39,7 +39,9 @@ class ApiVersionManager:
         for placeholder in re.finditer(r'\[[^\[\]]+\]', template):
             literal = template[position : placeholder.start()]
             pattern_parts.append(re.escape(literal).replace(r'\ ', r'\s+'))
-            pattern_parts.append(r'\S*')
+            # [Anything] is used by commands carrying JSON or other payloads
+            # that may contain spaces. Other argument types remain single-token.
+            pattern_parts.append(r'.*' if placeholder.group(0).lower() == '[anything]' else r'\S*')
             position = placeholder.end()
         literal = template[position:]
         pattern_parts.append(re.escape(literal).replace(r'\ ', r'\s+'))

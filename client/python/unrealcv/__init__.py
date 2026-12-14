@@ -190,7 +190,9 @@ class Client:
         for placeholder in re.finditer(r'\[[^\[\]]+\]', template):
             literal = template[position : placeholder.start()]
             pattern_parts.append(re.escape(literal).replace(r'\ ', r'\s+'))
-            pattern_parts.append(r'\S*')
+            # [Anything] can contain embedded whitespace (for example the JSON
+            # payload used by dataset automation sequences).
+            pattern_parts.append(r'.*' if placeholder.group(0).lower() == '[anything]' else r'\S*')
             position = placeholder.end()
         literal = template[position:]
         pattern_parts.append(re.escape(literal).replace(r'\ ', r'\s+'))
