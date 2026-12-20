@@ -95,7 +95,8 @@ def convert2planedepth(PointDepth, f=320): # convert point depth to plane depth
     Convert point depth to plane depth.
 
     Args:
-        PointDepth (numpy.array): The point depth array.
+        PointDepth (numpy.array): The point depth array, either (H, W) or
+            (H, W, 1) as returned by the depth decoder.
         f (int): half of the width of the image plane, default is 320.
 
     Returns:
@@ -107,6 +108,8 @@ def convert2planedepth(PointDepth, f=320): # convert point depth to plane depth
     j_c = float(W) / 2 - 1
     columns, rows = np.meshgrid(np.linspace(0, W - 1, num=W), np.linspace(0, H - 1, num=H))
     DistanceFromCenter = ((rows - i_c) ** 2 + (columns - j_c) ** 2) ** 0.5
+    if PointDepth.ndim == 3:
+        DistanceFromCenter = DistanceFromCenter[..., np.newaxis]
     PlaneDepth = PointDepth / (1 + (DistanceFromCenter / f) ** 2) ** 0.5
     return PlaneDepth
 
