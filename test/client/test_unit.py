@@ -100,6 +100,19 @@ class TestReadNpy:
 class TestConvert2PlaneDepth:
     """Tests for unrealcv.util.convert2planedepth."""
 
+    @pytest.mark.parametrize("shape", [(3, 5), (4, 4)])
+    def test_decoded_depth_keeps_channel_dimension(self, shape):
+        from unrealcv.api import MsgDecoder
+        from unrealcv.util import convert2planedepth
+
+        points = np.arange(1, np.prod(shape) + 1, dtype=np.float32).reshape(shape)
+        payload = io.BytesIO()
+        np.save(payload, points)
+        decoded = MsgDecoder().decode_depth(payload.getvalue())
+        plane = convert2planedepth(decoded, f=3)
+        assert plane.shape == shape + (1,)
+        np.testing.assert_allclose(plane[..., 0], convert2planedepth(points, f=3))
+
     def test_uniform_depth(self):
         from unrealcv.util import convert2planedepth
 
